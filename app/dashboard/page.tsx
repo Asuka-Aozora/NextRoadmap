@@ -7,28 +7,28 @@ import { useEffect } from "react";
 
 const Dashboard: NextPage = () => {
   const router = useRouter();
-  const { user, logout, isLoading } = useAuth();
+  // const { user, logout, isLoading } = useAuth();
 
-  // Additional protection for client-side
-  useEffect(() => {
-    const timeout = setTimeout(() => {
-      if (!isLoading && !user) {
-        console.log("Final check - redirecting to login");
-        router.replace("/login");
-      }
-    }, 500); // Tambahkan delay 500ms
+  // // Additional protection for client-side
+  // useEffect(() => {
+  //   const timeout = setTimeout(() => {
+  //     if (!isLoading && !user) {
+  //       console.log("Final check - redirecting to login");
+  //       router.replace("/login");
+  //     }
+  //   }, 500); // Tambahkan delay 500ms
 
-    return () => clearTimeout(timeout);
-  }, [user, isLoading, router]);
+  //   return () => clearTimeout(timeout);
+  // }, [user, isLoading, router]);
 
-  if (isLoading || !user) {
-    console.log(user, "loading"); // Pindahkan log ke sini
-    return (
-      <div className="flex justify-center items-center h-screen">
-        <div className="animate-spin rounded-full h-16 w-16 border-t-4 border-b-4 border-blue-500"></div>
-      </div>
-    );
-  }
+  // if (isLoading || !user) {
+  //   console.log(user, "loading"); // Pindahkan log ke sini
+  //   return (
+  //     <div className="flex justify-center items-center h-screen">
+  //       <div className="animate-spin rounded-full h-16 w-16 border-t-4 border-b-4 border-blue-500"></div>
+  //     </div>
+  //   );
+  // }
 
   return (
     <div className="p-6">
@@ -37,15 +37,15 @@ const Dashboard: NextPage = () => {
         <div className="flex items-center">
           <p className="text-white text-sm font-medium">
             👋 Selamat datang,{" "}
-            <span className="font-bold">{user.username}</span>!
+            <span className="font-bold">Azka</span>!
           </p>
         </div>
         <div className="flex items-center gap-4">
           <span className="text-white text-xs bg-blue-600 px-2 py-1 rounded">
-            ID: {user.userId}
+            ID: 14
           </span>
           <button
-            onClick={logout}
+            onClick={() => router.push("/login")}
             className="bg-white px-4 py-2 rounded-md shadow-sm text-sm font-medium text-blue-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors"
           >
             Logout

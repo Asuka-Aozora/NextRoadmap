@@ -9,86 +9,58 @@ import {
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import {
-  CSS,
-  HTML,
   Internet,
-  JS,
-  PaF,
-  PM,
-  TEXT,
+  PaL,
   VCS,
-  VCS_Hosting,
-  WCSS,
-  CSSArch,
-  CSSPre,
-  BTools,
-  LaF,
-  ModuleB,
-  Test,
+  RPS,
+  RDatabase,
+  LearnAPIs,
   Auth,
-  WSB,
-  WebC,
-  TypeC,
-  SSR,
-  GraphQL,
-  PWAs,
+  Caching,
+  WS,
+  Testing,
+  CC,
+  MaD,
   box,
-  box2,
-  PBP,
-  SSG,
-  Mobile,
-  Desktop,
-} from "@/app/components/CustomNodes";
-import { useEffect, useState } from "react";
-import { EdgeDataFromDB, NodeDataFromDB } from "./types";
-import { useAuth } from "@/app/lib/context/AuthContext";
+  APISec,
+  SD,
+  SDA,
+  AP,
+  DesignDevPrin,
+  CV,
+  MB,
+  SE,
+  WebS,
+  RTD,
+  GraphQL,
+  NoSQL,
+  KV,
+  BFS,
+  MS,
+  DU,
+  BIK,
+} from "@/app/components/CustomNodes2";
+import { useState } from "react"; // Hapus useEffect dan useAuth
+// import { EdgeDataFromDB, NodeDataFromDB } from "./types"; // Tidak digunakan
+// import { useAuth } from "@/app/lib/context/AuthContext"; // Tidak digunakan
 import Opinion from "@/app/components/Opinion";
 import toast, { Toaster } from "react-hot-toast";
 
-const nodeTypes = {
-  Internet,
-  HTML,
-  CSS,
-  JS,
-  VCS,
-  VCS_Hosting,
-  PM,
-  TEXT,
-  PaF,
-  WCSS,
-  CSSArch,
-  CSSPre,
-  BTools,
-  LaF,
-  ModuleB,
-  Test,
-  Auth,
-  WSB,
-  WebC,
-  TypeC,
-  SSR,
-  GraphQL,
-  PWAs,
-  box,
-  box2,
-  PBP,
-  SSG,
-  Mobile,
-  Desktop,
-};
-
-const edgeTypes = {
-  bezier: BezierEdge,
-  straight: StraightEdge,
-  step: StepEdge,
-};
-
+// Definisikan tipe data
 type Node = {
   id: string;
-  type: string;
+  type?: string; // Opsional karena beberapa node tidak memiliki type
   data: { label: string; bg?: string };
   position: { x: number; y: number };
-  style?: { background: string; color?: string; padding?: string; width?: string };
+  style?: {
+    background: string;
+    color?: string;
+    padding?: string;
+    width?: string;
+  };
+  sourcePosition?: Position;
+  targetPosition?: Position;
+  parent_id?: string | null; // Jika kamu menyimpan struktur parent
 };
 
 type Edge = {
@@ -96,127 +68,257 @@ type Edge = {
   source: string;
   target: string;
   type: string;
+  animated?: boolean;
+  sourceHandle?: string | null;
+  targetHandle?: string | null;
 };
 
-type Roadmap3Props = {
+type Roadmap4Props = {
   onProgressUpdate?: (done: number, total: number) => void;
 };
 
-const Roadmap3 = ({ onProgressUpdate }: Roadmap3Props) => {
-  const [nodes, setNodes] = useState<Node[]>([]);
-  const [edges, setEdges] = useState<Edge[]>([]);
+// nodes dummy
+export const dummyNodes: Node[] = [
+  {
+    id: "1",
+    parent_id: null,
+    data: { label: "Frontend" },
+    position: { x: 218, y: -50 },
+    sourcePosition: Position.Bottom,
+    targetPosition: Position.Bottom,
+    data: { label: "Frontend", bg: "#d1d5db" }, // Default pending
+  },
+  {
+    id: "2",
+    parent_id: null,
+    data: { label: "Internet", bg: "#d1d5db" }, // Default pending
+    position: { x: 242, y: 50 },
+    type: "Internet",
+  },
+  {
+    id: "3",
+    data: { label: "How does the internet work?", bg: "#d1d5db" }, // Default pending
+    position: { x: 450, y: -40 },
+    style: { background: "#d1d5db", color: "black" }, // Default pending
+    sourcePosition: Position.Left,
+    targetPosition: Position.Left,
+  },
+  {
+    id: "4",
+    data: { label: "What is HTTP?", bg: "#d1d5db" }, // Default pending
+    position: { x: 450, y: 30 },
+    style: { background: "#d1d5db", color: "black" }, // Default pending
+    sourcePosition: Position.Left,
+    targetPosition: Position.Left,
+  },
+  {
+    id: "5",
+    data: { label: "What is Domain Name?", bg: "#d1d5db" }, // Default pending
+    position: { x: 450, y: 80 },
+    style: { background: "#d1d5db", color: "black" }, // Default pending
+    sourcePosition: Position.Left,
+    targetPosition: Position.Left,
+  },
+  {
+    id: "6",
+    data: { label: "What is hosting?", bg: "#d1d5db" }, // Default pending
+    position: { x: 450, y: 130 },
+    style: { background: "#d1d5db", color: "black" }, // Default pending
+    sourcePosition: Position.Left,
+    targetPosition: Position.Left,
+  },
+  {
+    id: "7",
+    data: { label: "DNS and how it works?", bg: "#d1d5db" }, // Default pending
+    position: { x: 450, y: 180 },
+    style: { background: "#d1d5db", color: "black" }, // Default pending
+    sourcePosition: Position.Left,
+    targetPosition: Position.Left,
+  },
+  {
+    id: "8",
+    data: { label: "Browsers and how they work?", bg: "#d1d5db" }, // Default pending
+    position: { x: 450, y: 230 },
+    style: { background: "#d1d5db", color: "black" }, // Default pending
+    sourcePosition: Position.Left,
+    targetPosition: Position.Left,
+  },
+  {
+    id: "9",
+    parent_id: null,
+    data: { label: "HTML", bg: "#d1d5db" }, // Default pending
+    position: { x: -50, y: 230 },
+    type: "HTML", // Pastikan type ini sesuai dengan nodeTypes
+  },
+  {
+    id: "10",
+    parent_id: null,
+    data: { label: "SEO Basics", bg: "#d1d5db" }, // Default pending
+    position: { x: -75, y: 170 },
+    style: { background: "#d1d5db", color: "black" }, // Default pending
+    targetPosition: Position.Bottom,
+    sourcePosition: Position.Bottom,
+  },
+  {
+    id: "11",
+    parent_id: null,
+    data: { label: "Accessibility", bg: "#d1d5db" }, // Default pending
+    position: { x: -75, y: 125 },
+    style: { background: "#d1d5db", color: "black" }, // Default pending
+    targetPosition: Position.Bottom,
+    sourcePosition: Position.Bottom,
+  },
+];
+
+// edges dummy
+export const dummyEdges: Edge[] = [
+  {
+    id: "e1-2",
+    source: "1",
+    target: "2",
+    animated: true,
+    type: "smoothstep",
+    targetHandle: "top",
+  },
+  {
+    id: "e2-3",
+    source: "2",
+    target: "3",
+    animated: true,
+    type: "smoothstep",
+    sourceHandle: "right",
+  },
+  {
+    id: "e2-4",
+    source: "2",
+    target: "4",
+    animated: true,
+    type: "smoothstep",
+    sourceHandle: "right",
+  },
+  {
+    id: "e2-5",
+    source: "2",
+    target: "5",
+    animated: true,
+    type: "smoothstep",
+    sourceHandle: "right",
+  },
+  {
+    id: "e2-6",
+    source: "2",
+    target: "6",
+    animated: true,
+    type: "smoothstep",
+    sourceHandle: "right",
+  },
+  {
+    id: "e2-7",
+    source: "2",
+    target: "7",
+    animated: true,
+    type: "smoothstep",
+    sourceHandle: "right",
+  },
+  {
+    id: "e2-8",
+    source: "2",
+    target: "8",
+    animated: true,
+    type: "smoothstep",
+    sourceHandle: "right",
+  },
+  {
+    id: "e2-9",
+    source: "2",
+    target: "9",
+    type: "bezier",
+  },
+  {
+    id: "e2-10",
+    source: "9",
+    target: "10",
+    animated: true,
+    type: "smoothstep",
+  },
+  {
+    id: "e2-11",
+    source: "9",
+    target: "11",
+    animated: true,
+    type: "smoothstep",
+  },
+];
+
+const nodeTypes = {
+  Internet,
+  PaL, // Pastikan ini didefinisikan
+  VCS, // dst.
+  RPS,
+  RDatabase,
+  LearnAPIs,
+  Auth,
+  Caching,
+  WS,
+  Testing,
+  CC,
+  MaD,
+  box,
+  APISec,
+  SD,
+  SDA,
+  AP,
+  DesignDevPrin,
+  CV,
+  MB,
+  SE,
+  WebS,
+  RTD,
+  GraphQL,
+  NoSQL,
+  KV,
+  BFS,
+  MS,
+  DU,
+  BIK,
+  // Tambahkan type HTML jika belum ada
+  // HTML: HTMLComponent, // Ganti HTMLComponent dengan komponen node HTML kamu
+};
+
+const edgeTypes = {
+  bezier: BezierEdge,
+  straight: StraightEdge,
+  step: StepEdge,
+  smoothstep: StepEdge, // Tambahkan smoothstep jika belum didefinisikan di edgeTypes
+};
+
+// Warna berdasarkan status
+const statusColorMap: Record<string, string> = {
+  DONE: "#22c55e", // hijau
+  IN_PROGRESS: "#eab308", // kuning
+  SKIP: "#496b69", // hitam
+  PENDING: "#d1d5db", // abu-abu default
+};
+
+const Roadmap4 = ({ onProgressUpdate }: Roadmap4Props) => {
+  // Gunakan state lokal untuk nodes dan edges
+  const [nodes, setNodes] = useState<Node[]>(() =>
+    dummyNodes.map((node) => ({
+      ...node,
+      data: { ...node.data, bg: statusColorMap.PENDING }, // Set default bg
+      style: node.type
+        ? node.style
+        : { ...node.style, background: statusColorMap.PENDING }, // Jika bukan custom type, gunakan style
+    }))
+  );
+  const [edges] = useState<Edge[]>(dummyEdges); // Edges tidak berubah, jadi gunakan const
   const [selectedNode, setSelectedNode] = useState<string | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [selectedStatus, setSelectedStatus] = useState("PENDING");
-  const { user } = useAuth();
+  const [selectedStatus, setSelectedStatus] =
+    useState<keyof typeof statusColorMap>("PENDING");
+  // const { user } = useAuth(); // Tidak digunakan
 
-  const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    if (!user) {
-      return;
-    }
-    if (nodes.length > 0 && !loading) {
-      const total = nodes.length;
-      const done = nodes.filter((node) => node.data?.bg === "#22c55e").length;
-      onProgressUpdate?.(done, total);
-    }
-    const fetchData = async () => {
-      try {
-        const [nodeRes, edgeRes, progressRes] = await Promise.all([
-          fetch("/api/data/nodes"),
-          fetch("/api/data/edges"),
-          fetch(`/api/pencapaian/${user?.userId}`),
-        ]);
-
-        if (!nodeRes.ok || !edgeRes.ok || !progressRes.ok) {
-          throw new Error("Gagal fetch data dari API");
-        }
-
-        const nodesJson = await nodeRes.json();
-        const edgesJson = await edgeRes.json();
-        const progressJson = await progressRes.json();
-
-        const nodesData = nodesJson.data ?? [];
-        const edgesData = edgesJson.data ?? [];
-        const progressData = progressJson.data ?? [];
-
-        // Warna berdasarkan status
-        const statusColorMap: Record<string, string> = {
-          DONE: "#22c55e", // hijau
-          IN_PROGRESS: "#eab308", // kuning
-          SKIP: "#496b69", // hitam
-          PENDING: "#FFEEBA", // abu-abu default
-        };
-
-        // Fungsi bantu untuk mengubah posisi ke format React Flow
-        const getValidPosition = (
-          pos: string | null | undefined
-        ): Position | undefined => {
-          if (pos === "Bottom") return Position.Bottom;
-          if (pos === "Top") return Position.Top;
-          if (pos === "Left") return Position.Left;
-          if (pos === "Right") return Position.Right;
-          return undefined;
-        };
-
-        // mapping nodes
-        const formattedNodes = nodesData.map((node: NodeDataFromDB) => {
-          // Cari status dari progressData
-          const progress = progressData.find(
-            (p: { node_id: string; status: string }) => p.node_id === node.id
-          );
-          const status = progress?.status || "PENDING";
-          const bgColor = statusColorMap[status];
-
-          const nodeStyle =
-            node.type === null ? { background: bgColor } : undefined;
-
-
-          return {
-            id: node.id,
-            type: node.type,
-            position: {
-              x: node.position_x,
-              y: node.position_y,
-            },
-            data: {
-              label: node.materi || "Untitled",
-              bg: status === "PENDING" ? "#d1d5db" : statusColorMap[status],
-            },
-            style: nodeStyle,
-            status: status,
-            sourcePosition: getValidPosition(node.source_position),
-            targetPosition: getValidPosition(node.target_position),
-          };
-        });
-
-        // mapping edges
-        const formattedEdges = edgesData.map((edge: EdgeDataFromDB) => ({
-          id: edge.id,
-          source: edge.source_id,
-          target: edge.target_id,
-          animated: edge.animated,
-          type: edge.type,
-          sourceHandle: edge.source_handle || null,
-          targetHandle: edge.target_handle || null,
-        }));
-
-        setNodes(formattedNodes);
-        setEdges(formattedEdges);
-      } catch (err) {
-        console.error("Failed to load roadmap data:", err);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchData();
-  }, [user, onProgressUpdate]);
-
-  if (loading) {
-    return <div className="p-4 text-center">Loading roadmap…</div>;
-  }
+  // Tidak ada useEffect atau fetch
 
   const onNodeClick = (event: React.MouseEvent, node: Node) => {
     event.preventDefault();
@@ -225,43 +327,64 @@ const Roadmap3 = ({ onProgressUpdate }: Roadmap3Props) => {
   };
 
   const handleSubmit = async () => {
-    if (!user || !selectedNode) {
-      alert("User atau node belum dipilih.");
+    // if (!user || !selectedNode) { // Tidak ada user
+    if (!selectedNode) {
+      alert("Node belum dipilih.");
       return;
     }
-    setLoading(true);
+    // Simulasikan loading
+    // setLoading(true); // Tidak ada loading state
 
     try {
-      const res = await fetch(`/api/pencapaian`, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          user_id: user?.userId,
-          node_id: selectedNode,
-          status: selectedStatus,
-        }),
-      });
+      // Di sini kamu bisa menyimpan ke database jika diperlukan
+      // await fetch(`/api/pencapaian`, { ... });
 
-      if (!res.ok) throw new Error("Gagal update status");
+      // Update state nodes lokal untuk mengubah warna
+      setNodes((prevNodes) =>
+        prevNodes.map((node) => {
+          if (node.id === selectedNode) {
+            const newBg = statusColorMap[selectedStatus];
+            return {
+              ...node,
+              data: { ...node.data, bg: newBg },
+              style: node.type
+                ? node.style
+                : { ...node.style, background: newBg }, // Update style jika bukan custom type
+            };
+          }
+          return node;
+        })
+      );
 
-      const data = await res.json();
-      console.log("Update sukses:", data);
+      // Hitung progress baru
+      const total = nodes.length;
+      const done = nodes.filter(
+        (node) => node.data.bg === statusColorMap.DONE
+      ).length;
+      onProgressUpdate?.(done, total);
 
-      if (res.ok) {
-        toast.success("Progress berhasil disimpan!");
-        setIsModalOpen(false);
-      } else {
-        alert(data.message || "Gagal menyimpan progress.");
-      }
+      toast.success("Progress berhasil disimpan!");
+      setIsModalOpen(false);
     } catch (error) {
       console.error("Error:", error);
-      alert("Terjadi kesalahan.");
+      alert("Terjadi kesalahan saat menyimpan.");
     } finally {
-      setLoading(false);
+      // setLoading(false); // Tidak ada loading state
     }
   };
+
+  // Hitung progress untuk callback
+  const totalNodes = nodes.length;
+  const doneNodes = nodes.filter(
+    (node) => node.data.bg === statusColorMap.DONE
+  ).length;
+  // Panggil callback jika jumlahnya berubah (mungkin perlu useEffect jika onProgressUpdate bisa berubah)
+  // useEffect(() => {
+  //   onProgressUpdate?.(doneNodes, totalNodes);
+  // }, [doneNodes, totalNodes, onProgressUpdate]);
+
+  // Panggil sekali saat render jika diperlukan
+  onProgressUpdate?.(doneNodes, totalNodes);
 
   return (
     <>
@@ -297,7 +420,11 @@ const Roadmap3 = ({ onProgressUpdate }: Roadmap3Props) => {
                 id="status"
                 className="w-full px-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white text-gray-800"
                 value={selectedStatus}
-                onChange={(e) => setSelectedStatus(e.target.value)}
+                onChange={(e) =>
+                  setSelectedStatus(
+                    e.target.value as keyof typeof statusColorMap
+                  )
+                }
               >
                 <option value="PENDING">Pending</option>
                 <option value="IN_PROGRESS">In Progress</option>
@@ -316,16 +443,16 @@ const Roadmap3 = ({ onProgressUpdate }: Roadmap3Props) => {
                 className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors
                          disabled:bg-gray-400 disabled:cursor-not-allowed"
                 onClick={handleSubmit}
-                disabled={loading}
+                // disabled={loading} // Tidak ada loading state
               >
-                {loading ? (
+                {/* {loading ? ( // Tidak ada loading state
                   <>
                     <span className="animate-spin mr-2">&#9696;</span>
                     Memproses...
                   </>
-                ) : (
-                  "Submit"
-                )}
+                ) : ( */}
+                Submit
+                {/* )} */}
               </button>
             </div>
           </div>
@@ -336,4 +463,4 @@ const Roadmap3 = ({ onProgressUpdate }: Roadmap3Props) => {
   );
 };
 
-export default Roadmap3;
+export default Roadmap4;
